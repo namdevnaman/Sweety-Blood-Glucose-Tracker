@@ -22,4 +22,5 @@ COPY server ./server
 COPY client/dist ./client/dist
 
 EXPOSE 4000
-CMD ["node", "server/src/server.js"]
+# Apply the schema and create the demo account once; restarts keep existing data.
+CMD ["sh", "-c", "npm run db:migrate && npm run db:seed -w server -- --if-empty && npm start"]

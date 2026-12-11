@@ -17,7 +17,15 @@ export async function ensureDatabase(databaseUrl = config.databaseUrl) {
   adminUrl.pathname = '/postgres'
 
   const client = new pg.Client({ connectionString: adminUrl.toString() })
-  await client.connect()
+  try {
+    await client.connect()
+  } catch (error) {
+    // Neon reserves the "postgres" database name; managed targets already
+    // exist, so let the schema run against the database in DATABASE_URL.
+    if (error.code === '3D000') return databaseName
+    throw error
+  }
+
   try {
     const exists = await client.query('SELECT 1 FROM pg_database WHERE datname = $1', [
       databaseName,

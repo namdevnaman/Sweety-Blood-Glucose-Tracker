@@ -160,6 +160,27 @@ npm test
 - **22 API tests** cover registration, login, session expiry, validation order, ownership, duplicate slots, the four-reading limit, pagination, report ranges, aggregates and empty reports. The suite creates and uses a separate `sweety_test` database.
 - **3 client tests** cover the reading form: the missing-value message, the 40–600 range, and a successful save.
 
+## Deploy publicly
+
+GitHub holds the source and triggers a deploy on every push. GitHub Pages alone cannot run this app: it needs an Express process and PostgreSQL. The included Blueprint runs the Docker image on Render and connects it to a free Neon Postgres database.
+
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/namdevnaman/Sweety-Blood-Glucose-Tracker)
+
+1. In [Neon](https://console.neon.tech), create a project in the **Singapore** region and copy the **direct** connection string (turn connection pooling off). It ends with `sslmode=require`.
+2. Open the deploy link above, sign in with GitHub, and approve the Blueprint. Paste the Neon connection string when Render asks for `DATABASE_URL`.
+3. The first boot applies the schema and seeds the demo journal. The public URL is shown on the Render service page.
+
+On Render's free plan the web service sleeps after 15 minutes without traffic and wakes in about a minute; Neon wakes in under a second. Every push to `main` redeploys automatically. Render's own free Postgres expires after 30 days, which is why this Blueprint uses Neon instead.
+
+The deployed app uses the same demo account as local development:
+
+```text
+Email:    demo@sweety.app
+Password: Sweety123!
+```
+
+This account is shared by everyone who has the URL, so treat its readings as public. Visitors who want private data can register their own account.
+
 ## Docker
 
 ```bash

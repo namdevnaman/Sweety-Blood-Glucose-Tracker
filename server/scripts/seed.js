@@ -8,6 +8,10 @@ const DEMO_EMAIL = 'demo@sweety.app'
 const DEMO_PASSWORD = 'Sweety123!'
 const SLOTS = ['morning', 'after_breakfast', 'after_lunch', 'after_dinner']
 
+// Containers run the seed on every boot. The flag keeps an existing demo journal
+// intact instead of resetting it on each cold start.
+const seedOnlyIfEmpty = process.argv.includes('--if-empty')
+
 // A small deterministic generator keeps the demo data stable across runs.
 function mulberry32(seed) {
   let state = seed
@@ -40,6 +44,17 @@ function readingValue(slot, random, dayIndex) {
 
 async function seed() {
   await applySchema()
+
+  if (seedOnlyIfEmpty) {
+    const existing = await query(
+      `SELECT 1 FROM users u JOIN readings r ON r.user_id = u.id WHERE u.email = $1 LIMIT 1`,
+      [DEMO_EMAIL],
+    )
+    if (existing.rowCount > 0) {
+      console.log('Demo readings already present; skipped the seed.')
+      return
+    }
+  }
 
   const passwordHash = await bcrypt.hash(DEMO_PASSWORD, 10)
   const userResult = await query(
