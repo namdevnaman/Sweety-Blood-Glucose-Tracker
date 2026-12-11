@@ -19,7 +19,7 @@ COPY server/package.json server/
 RUN npm ci --omit=dev
 
 COPY server ./server
-COPY client/dist ./client/dist
+COPY --from=build /app/client/dist ./client/dist
 
 EXPOSE 4000
 # Apply the schema and create the demo account once; restarts keep existing data.
