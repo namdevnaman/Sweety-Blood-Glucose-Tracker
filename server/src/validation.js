@@ -41,8 +41,8 @@ export function validateLogin(input = {}) {
 }
 
 /**
- * Validate one reading. This function owns the user-facing messages from the
- * assignment brief so the API and the UI can never drift apart.
+ * Validate one reading. This function owns the user-facing messages so the
+ * API and the UI can never drift apart.
  */
 export function validateReading(input = {}, referenceDate = today(config.timezone)) {
   const date = typeof input.date === 'string' ? input.date.trim() : ''

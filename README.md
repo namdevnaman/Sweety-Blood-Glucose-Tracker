@@ -2,7 +2,9 @@
 
 A calm, private journal for four blood glucose readings a day, with daily, month-to-date and previous-month reports.
 
-Built for the Kenpath full-stack assignment with React, Express and PostgreSQL.
+Made by [Naman Namdev](https://github.com/namdevnaman) with React, Express and PostgreSQL.
+
+**Live demo:** [https://sweety-kzdf.onrender.com](https://sweety-kzdf.onrender.com) · Demo login: `demo@sweety.app` / `Sweety123!` · Anyone can also register a private account.
 
 ![The Sweety journal on desktop](screenshots/03-journal.png)
 
@@ -40,7 +42,7 @@ The full set, including sign-in, registration, last month, daily report and the 
 | Client | React 19, TypeScript, Vite, Tailwind CSS v4, Radix UI primitives, Motion, Recharts, Sonner |
 | API | Node.js, Express 5, PostgreSQL via `pg`, JWT in an httpOnly cookie, bcryptjs, Helmet, rate limiting |
 | Tests | `node:test` + supertest for the API, Vitest + Testing Library for the client |
-| Delivery | npm workspaces, Docker + Docker Compose |
+| Delivery | npm workspaces, Docker, Render live deployment, GitHub auto-deploy on push to `main` |
 
 No ORM: the schema is small and the SQL is explicit. No client-side state library: React state and fetch are enough for this surface.
 
@@ -160,7 +162,22 @@ npm test
 - **22 API tests** cover registration, login, session expiry, validation order, ownership, duplicate slots, the four-reading limit, pagination, report ranges, aggregates and empty reports. The suite creates and uses a separate `sweety_test` database.
 - **3 client tests** cover the reading form: the missing-value message, the 40–600 range, and a successful save.
 
-## Deploy publicly
+## Live deployment
+
+Current deployment: [https://sweety-kzdf.onrender.com](https://sweety-kzdf.onrender.com) on Render (Docker, Singapore). Pushes to `main` redeploy automatically.
+
+Demo login:
+
+```text
+Email:    demo@sweety.app
+Password: Sweety123!
+```
+
+The demo account is shared by everyone who has the URL, so treat its readings as public. Visitors who want private data can register their own account.
+
+Render's free web service sleeps after 15 minutes without traffic and wakes in about a minute. The current database is a free Render Postgres database created for this deployment; free Render Postgres databases expire after 30 days (10 Jan 2027 for this one), so for a permanent free setup, point `DATABASE_URL` to Neon using the included Blueprint below.
+
+### Deploy your own copy
 
 GitHub holds the source and triggers a deploy on every push. GitHub Pages alone cannot run this app: it needs an Express process and PostgreSQL. The included Blueprint runs the Docker image on Render and connects it to a free Neon Postgres database.
 
@@ -169,17 +186,6 @@ GitHub holds the source and triggers a deploy on every push. GitHub Pages alone 
 1. In [Neon](https://console.neon.tech), create a project in the **Singapore** region and copy the **direct** connection string (turn connection pooling off). It ends with `sslmode=require`.
 2. Open the deploy link above, sign in with GitHub, and approve the Blueprint. Paste the Neon connection string when Render asks for `DATABASE_URL`.
 3. The first boot applies the schema and seeds the demo journal. The public URL is shown on the Render service page.
-
-On Render's free plan the web service sleeps after 15 minutes without traffic and wakes in about a minute; Neon wakes in under a second. Every push to `main` redeploys automatically. Render's own free Postgres expires after 30 days, which is why this Blueprint uses Neon instead.
-
-The deployed app uses the same demo account as local development:
-
-```text
-Email:    demo@sweety.app
-Password: Sweety123!
-```
-
-This account is shared by everyone who has the URL, so treat its readings as public. Visitors who want private data can register their own account.
 
 ## Docker
 
@@ -233,4 +239,4 @@ screenshots/            desktop and mobile captures used above
 
 ---
 
-Built by [Naman Namdev](https://github.com/namdevnaman) for the Kenpath hiring assignment, December 2026.
+Made by [Naman Namdev](https://github.com/namdevnaman), December 2026.

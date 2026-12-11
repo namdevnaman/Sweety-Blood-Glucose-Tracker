@@ -9,7 +9,7 @@ export const SLOT_IDS = SLOTS.map((slot) => slot.id)
 export const SLOT_LABELS = Object.fromEntries(SLOTS.map((slot) => [slot.id, slot.label]))
 
 // Spelled out rather than taken from Intl: newer ICU data abbreviates September
-// as "Sept", while the assignment (and the reports UI) use "Sep".
+// as "Sept", while the reports UI uses "Sep".
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
 
 /** Today's calendar date in the configured clinic timezone, as YYYY-MM-DD. */
