@@ -34,7 +34,7 @@ type Props = {
   reading: Reading | null
   readings: Reading[]
   initialSlot?: Slot | null
-  onSaved: () => void
+  onSaved: (date: string) => void
 }
 
 export function ReadingFormDialog({
@@ -53,10 +53,12 @@ export function ReadingFormDialog({
   const [errors, setErrors] = useState<FieldErrors>({})
   const [formError, setFormError] = useState('')
   const [pending, setPending] = useState(false)
+  const [dayReadings, setDayReadings] = useState<Reading[]>(readings)
+  const [checkingDate, setCheckingDate] = useState(false)
 
   const usedSlots = useMemo(
-    () => new Set(readings.filter((item) => item.id !== reading?.id).map((item) => item.slot)),
-    [readings, reading?.id],
+    () => new Set(dayReadings.filter((item) => item.id !== reading?.id).map((item) => item.slot)),
+    [dayReadings, reading?.id],
   )
 
   const availableSlots = useMemo(
@@ -69,15 +71,63 @@ export function ReadingFormDialog({
 
     setSelectedDate(reading?.date ?? date)
     setValue(reading ? String(reading.value) : '')
-
-    const preferred =
-      reading?.slot ??
-      (initialSlot && !usedSlots.has(initialSlot) ? initialSlot : availableSlots[0]?.id)
-
-    setSlot(preferred ?? '')
     setErrors({})
     setFormError('')
-  }, [open, reading, date, initialSlot, availableSlots, usedSlots])
+  }, [open, reading, date])
+
+  // The journal only knows one day. When the form date moves, look up that
+  // day's slots so the picker cannot offer one that is already taken.
+  useEffect(() => {
+    if (!open) return
+
+    if (!selectedDate || selectedDate === date) {
+      setDayReadings(readings)
+      setCheckingDate(false)
+      return
+    }
+
+    let active = true
+    setCheckingDate(true)
+    api
+      .getReadings({ date: selectedDate })
+      .then((response) => {
+        if (active) setDayReadings(response.readings)
+      })
+      .catch(() => {
+        if (active) setDayReadings([])
+      })
+      .finally(() => {
+        if (active) setCheckingDate(false)
+      })
+
+    return () => {
+      active = false
+    }
+  }, [open, selectedDate, date, readings])
+
+  useEffect(() => {
+    if (!open) return
+
+    setSlot((current) => {
+      if (reading) {
+        if (selectedDate === reading.date && availableSlots.some((option) => option.id === reading.slot)) {
+          return reading.slot
+        }
+        return current && availableSlots.some((option) => option.id === current)
+          ? current
+          : (availableSlots[0]?.id ?? '')
+      }
+
+      // A different day starts from that day's first free slot.
+      if (selectedDate !== date) return availableSlots[0]?.id ?? ''
+      if (initialSlot && availableSlots.some((option) => option.id === initialSlot)) {
+        return initialSlot
+      }
+      return current && availableSlots.some((option) => option.id === current)
+        ? current
+        : (availableSlots[0]?.id ?? '')
+    })
+  }, [open, reading, selectedDate, date, initialSlot, availableSlots])
 
   function validate() {
     const next: FieldErrors = {}
@@ -124,7 +174,7 @@ export function ReadingFormDialog({
         toast.success('Reading added.')
       }
 
-      onSaved()
+      onSaved(input.date)
       onOpenChange(false)
     } catch (error) {
       setFormError(error instanceof Error ? error.message : 'Something went wrong. Please try again.')
@@ -134,7 +184,7 @@ export function ReadingFormDialog({
   }
 
   const isEditing = Boolean(reading)
-  const noSlots = availableSlots.length === 0 && !reading
+  const noSlots = !checkingDate && availableSlots.length === 0 && !reading
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -144,7 +194,7 @@ export function ReadingFormDialog({
           <DialogDescription>
             {isEditing
               ? 'Update the date, time slot or glucose value.'
-              : `Record one reading for ${formatShortDate(date)}.`}
+              : `Record one reading for ${selectedDate ? formatShortDate(selectedDate) : 'the selected date'}.`}
           </DialogDescription>
         </DialogHeader>
 
@@ -218,6 +268,7 @@ export function ReadingFormDialog({
                 max={600}
                 step={1}
                 placeholder="e.g. 112"
+                autoFocus
                 value={value}
                 onChange={(event) => {
                   setValue(event.target.value)
@@ -249,7 +300,7 @@ export function ReadingFormDialog({
             >
               Cancel
             </Button>
-            <Button type="submit" disabled={pending || noSlots}>
+            <Button type="submit" disabled={pending || noSlots || checkingDate}>
               {pending ? <Spinner /> : null}
               {pending ? 'Saving...' : isEditing ? 'Save changes' : 'Add reading'}
             </Button>

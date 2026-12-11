@@ -111,7 +111,7 @@ function ReadingRow({
             <span className="tabular text-[22px] font-semibold tracking-[-0.03em] sm:text-[24px]">
               {reading.value}
             </span>
-            <span className="ml-1 text-[11px] text-muted-foreground">mg/dl</span>
+            <span className="ml-1 hidden text-[11px] text-muted-foreground sm:inline">mg/dl</span>
           </div>
           <div className="flex items-center gap-0.5">
             <Button
@@ -175,7 +175,7 @@ function RangeStrip({ readings }: { readings: Reading[] }) {
           )
         })}
       </div>
-      <div className="mt-2 flex items-center justify-between text-[10px] text-muted-foreground">
+      <div className="mt-2 flex items-center justify-between text-[11px] text-muted-foreground">
         <span>40</span>
         <span>Target 70–140</span>
         <span>240+</span>
@@ -315,7 +315,7 @@ function DailySummary({
 
 function JournalSkeleton() {
   return (
-    <div className="mt-8 grid gap-6 lg:grid-cols-[minmax(0,1fr)_348px]">
+    <div className="mt-8 grid gap-6 xl:grid-cols-[minmax(0,1fr)_348px]">
       <div className="overflow-hidden rounded-xl border border-border bg-card shadow-card">
         <div className="flex items-center justify-between border-b border-border px-4 py-4 sm:px-5">
           <Skeleton className="h-4 w-24" />
@@ -524,7 +524,7 @@ export function JournalPage() {
       {isLoading && !dataForDay ? (
         <JournalSkeleton />
       ) : dataForDay && report ? (
-        <div className="mt-8 grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_348px]">
+        <div className="mt-8 grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_348px]">
           <section className="overflow-hidden rounded-xl border border-border bg-card shadow-card">
             <header className="flex items-center justify-between gap-3 border-b border-border px-4 py-4 sm:px-5">
               <div>
@@ -584,7 +584,10 @@ export function JournalPage() {
         reading={editing}
         readings={readings}
         initialSlot={preferredSlot}
-        onSaved={reload}
+        onSaved={(savedDate) => {
+          if (savedDate !== selectedDate) goToDate(savedDate)
+          else reload()
+        }}
       />
 
       <AlertDialog

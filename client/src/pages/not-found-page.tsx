@@ -1,14 +1,14 @@
-import { ArrowLeft } from 'lucide-react'
+import { ArrowLeft, FileQuestion } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { Button } from '@/components/ui/button'
 
 export function NotFoundPage() {
   return (
     <div className="flex min-h-[55vh] flex-col items-start justify-center">
-      <p className="text-[11px] font-semibold tracking-[0.14em] text-muted-foreground uppercase">
-        404
-      </p>
-      <h1 className="mt-2 text-[28px] leading-tight font-semibold tracking-[-0.03em] sm:text-[32px]">
+      <div className="flex size-11 items-center justify-center rounded-full border border-border bg-secondary/40">
+        <FileQuestion className="size-5 text-muted-foreground" strokeWidth={1.6} />
+      </div>
+      <h1 className="mt-4 text-[28px] leading-tight font-semibold tracking-[-0.03em] sm:text-[32px]">
         This page isn&apos;t here.
       </h1>
       <p className="mt-2 max-w-[42ch] text-sm leading-relaxed text-muted-foreground">

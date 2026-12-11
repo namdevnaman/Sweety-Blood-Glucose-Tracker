@@ -1,4 +1,4 @@
-import { lazy, Suspense, type ReactNode } from 'react'
+import { lazy, Suspense, useEffect, type ReactNode } from 'react'
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { Toaster } from 'sonner'
 import { AppShell } from '@/components/app-shell'
@@ -37,6 +37,24 @@ function PageLoading({ label }: { label: string }) {
   )
 }
 
+const PAGE_TITLES: Record<string, string> = {
+  '/': 'Readings',
+  '/reports': 'Reports',
+  '/login': 'Sign in',
+  '/register': 'Create account',
+}
+
+function RouteEffects() {
+  const { pathname } = useLocation()
+
+  useEffect(() => {
+    document.title = `${PAGE_TITLES[pathname] ?? 'Page not found'} · Sweety`
+    window.scrollTo(0, 0)
+  }, [pathname])
+
+  return null
+}
+
 function ProtectedRoute({ children }: { children: ReactNode }) {
   const { user, status } = useAuth()
   const location = useLocation()
@@ -67,6 +85,7 @@ function GuestOnlyRoute({ children }: { children: ReactNode }) {
 export default function App() {
   return (
     <BrowserRouter>
+      <RouteEffects />
       <AuthProvider>
         <Routes>
           <Route

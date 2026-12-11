@@ -155,8 +155,7 @@ export function ReportsPage() {
               />
             </div>
           </div>
-          <p className="text-[11px] text-muted-foreground">{TYPE_HELP[type]}</p>
-        </div>
+          <p className="text-[11px] text-muted-foreground">{TYPE_HELP[type]}</p>        </div>
       </div>
 
       {error ? (
@@ -181,14 +180,14 @@ export function ReportsPage() {
           <div className="mx-auto flex size-12 items-center justify-center rounded-full border border-border bg-secondary/40">
             <NotebookPen className="size-5 text-muted-foreground" strokeWidth={1.6} />
           </div>
-          <p className="mt-5 text-[11px] font-semibold tracking-[0.1em] text-muted-foreground uppercase">
-            {report.label}
-          </p>
-          <h2 className="mt-2 text-[18px] font-semibold tracking-[-0.02em]">
+          <h2 className="mt-5 text-[18px] font-semibold tracking-[-0.02em]">
             No readings in this period
           </h2>
-          <p className="mx-auto mt-2 max-w-[44ch] text-[13px] leading-relaxed text-muted-foreground">
-            When you record readings, the highest, lowest and average will appear here.
+          <Badge tone="neutral" className="mt-3">
+            {report.label}
+          </Badge>
+          <p className="mx-auto mt-3 max-w-[44ch] text-[13px] leading-relaxed text-muted-foreground">
+            Record a reading and the highest, lowest and average will appear here.
           </p>
           <Button variant="outline" size="sm" asChild className="mt-5">
             <Link to={`/?date=${date}`}>
@@ -280,7 +279,8 @@ export function ReportsPage() {
               <div>
                 <h2 className="text-sm font-semibold">Readings over time</h2>
                 <p className="mt-0.5 text-[12px] text-muted-foreground">
-                  Each point is one reading. Shaded band is the general target range.
+                  Each point is one reading. The shaded band is the general target range,
+                  70–140 mg/dl.
                 </p>
               </div>
               <div className="flex shrink-0 items-center gap-3 text-[11px] text-muted-foreground">
@@ -318,9 +318,6 @@ export function ReportsPage() {
                       <div className="min-w-0 flex-1">
                         <p className="truncate text-[13px] font-medium">
                           {SLOT_BY_ID[reading.slot].label}
-                        </p>
-                        <p className="mt-0.5 text-[11px] text-muted-foreground">
-                          {formatShortDate(reading.date)}
                         </p>
                       </div>
                       <div className="text-right">

@@ -145,7 +145,7 @@ export function AppShell() {
                 end={end}
                 className={({ isActive }) =>
                   cn(
-                    'flex h-9 flex-1 items-center justify-center gap-2 rounded-lg text-[13px] font-medium transition-colors duration-150',
+                    'flex h-10 flex-1 items-center justify-center gap-2 rounded-lg text-[13px] font-medium transition-colors duration-150',
                     isActive
                       ? 'border border-border bg-card text-primary'
                       : 'text-muted-foreground hover:bg-card/60 hover:text-foreground',
