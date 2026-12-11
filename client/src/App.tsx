@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { lazy, Suspense, type ReactNode } from 'react'
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { Toaster } from 'sonner'
 import { AppShell } from '@/components/app-shell'
@@ -8,7 +8,11 @@ import { AuthProvider, useAuth } from '@/lib/auth'
 import { AuthPage } from '@/pages/auth-page'
 import { JournalPage } from '@/pages/journal-page'
 import { NotFoundPage } from '@/pages/not-found-page'
-import { ReportsPage } from '@/pages/reports-page'
+
+// Recharts is the heaviest dependency and only the reports screen uses it.
+const ReportsPage = lazy(() =>
+  import('@/pages/reports-page').then((module) => ({ default: module.ReportsPage })),
+)
 
 function LoadingScreen() {
   return (
@@ -18,6 +22,17 @@ function LoadingScreen() {
         <Spinner className="size-4 text-muted-foreground" />
         <span className="sr-only">Loading Sweety</span>
       </div>
+    </div>
+  )
+}
+
+function PageLoading({ label }: { label: string }) {
+  return (
+    <div className="grid min-h-[50svh] place-items-center">
+      <p className="flex items-center gap-3 text-sm text-muted-foreground">
+        <Spinner className="size-4" />
+        {label}
+      </p>
     </div>
   )
 }
@@ -78,7 +93,14 @@ export default function App() {
             }
           >
             <Route index element={<JournalPage />} />
-            <Route path="reports" element={<ReportsPage />} />
+            <Route
+              path="reports"
+              element={
+                <Suspense fallback={<PageLoading label="Loading reports" />}>
+                  <ReportsPage />
+                </Suspense>
+              }
+            />
             <Route path="*" element={<NotFoundPage />} />
           </Route>
         </Routes>
