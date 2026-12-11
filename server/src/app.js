@@ -35,7 +35,11 @@ app.get('/api/health', async (_req, res) => {
   res.json({ status: 'ok' })
 })
 
-app.use('/api/auth', authLimiter, authRoutes)
+// Only the credential endpoints are throttled. Session checks run on every page
+// load and should not eat into the login attempt budget.
+app.use('/api/auth/login', authLimiter)
+app.use('/api/auth/register', authLimiter)
+app.use('/api/auth', authRoutes)
 app.use('/api/readings', readingsRoutes)
 app.use('/api/reports', reportsRoutes)
 

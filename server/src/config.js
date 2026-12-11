@@ -19,6 +19,11 @@ export const config = {
   jwtSecret: process.env.JWT_SECRET || 'sweety-local-development-secret',
   cookieName: 'sweety_session',
   cookieMaxAgeMs: 7 * 24 * 60 * 60 * 1000,
+  // Docker on http://localhost runs with NODE_ENV=production, where a Secure
+  // cookie would be dropped by the browser. Production HTTPS should leave this unset.
+  cookieSecure: process.env.COOKIE_SECURE
+    ? process.env.COOKIE_SECURE === 'true'
+    : nodeEnv === 'production',
   clientOrigin: process.env.CLIENT_ORIGIN || 'http://localhost:5173',
   timezone: process.env.APP_TIMEZONE || 'Asia/Kolkata',
 }

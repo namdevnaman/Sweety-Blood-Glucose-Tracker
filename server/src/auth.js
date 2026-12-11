@@ -10,7 +10,7 @@ export function setSessionCookie(res, token) {
   res.cookie(config.cookieName, token, {
     httpOnly: true,
     sameSite: 'lax',
-    secure: config.nodeEnv === 'production',
+    secure: config.cookieSecure,
     maxAge: config.cookieMaxAgeMs,
     path: '/',
   })
@@ -20,7 +20,7 @@ export function clearSessionCookie(res) {
   res.clearCookie(config.cookieName, {
     httpOnly: true,
     sameSite: 'lax',
-    secure: config.nodeEnv === 'production',
+    secure: config.cookieSecure,
     path: '/',
   })
 }
